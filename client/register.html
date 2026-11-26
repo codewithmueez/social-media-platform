@@ -1,37 +1,63 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Register | CampusBuzz</title>
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
-  </head>
-  <body>
-    <header>
-      <img src="images/logo.svg" alt="CampusBuzz logo" width="48" height="48" />
-      <span>CampusBuzz</span>
-      <nav>
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="login.html">Login</a></li>
-          <li><a href="register.html">Register</a></li>
-        </ul>
-      </nav>
-    </header>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | CampusBuzz</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+</head>
+<body>
 
-    <main>
-      <section>
-        <h1>Register</h1>
-        <p>
-          Join CampusBuzz and start sharing. The registration form will be added
-          on Day 3.
-        </p>
-        <p>Already have an account? <a href="login.html">Log in here</a>.</p>
-      </section>
-    </main>
+  <header>
+    <img src="images/logo.svg" alt="CampusBuzz logo" width="48" height="48">
+    <span>CampusBuzz</span>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="create-post.html">Create Post</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="register.html">Register</a></li>
+      </ul>
+    </nav>
+  </header>
 
-    <footer>
-      <p>&copy; 2026 CampusBuzz. Connect. Share. Discover campus life.</p>
-    </footer>
-  </body>
+  <main>
+    <section>
+      <h1>Register</h1>
+      <p>Join CampusBuzz and start sharing.</p>
+
+      <form action="#" method="post">
+        <div>
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" placeholder="Ali Khan" autocomplete="name" required>
+        </div>
+
+        <div>
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="alikhan" minlength="3" maxlength="20" autocomplete="username" required>
+        </div>
+
+        <div>
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@university.edu" autocomplete="email" required>
+        </div>
+
+        <div>
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" minlength="6" autocomplete="new-password" required>
+        </div>
+
+        <button type="submit">Register</button>
+      </form>
+
+      <p>Already have an account? <a href="login.html">Log in here</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 CampusBuzz. Connect. Share. Discover campus life.</p>
+  </footer>
+
+</body>
 </html>
