@@ -1,4 +1,4 @@
-# Social Media Platform
+# CampusBuzz - Connect. Share. Discover campus life
 
 A full stack social media web app where users can register, log in, publish articles with images, like and comment on posts, follow other users, and view profile pages. Posts appear as cards on a responsive feed, and the app includes a dark mode toggle.
 
