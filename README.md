@@ -18,4 +18,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-Day 1: project setup complete.
+Day 3: forms and tables complete.
