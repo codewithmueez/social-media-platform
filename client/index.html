@@ -5,12 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Home | CampusBuzz</title>
     <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header>
-      <img src="images/logo.svg" alt="CampusBuzz logo" width="48" height="48" />
-      <span>CampusBuzz</span>
-      <nav>
+    <header class="site-header">
+      <a href="index.html" class="brand">
+        <img
+          src="images/logo.svg"
+          alt="CampusBuzz logo"
+          width="48"
+          height="48"
+        />
+        <span>CampusBuzz</span>
+      </a>
+      <nav class="site-nav">
         <ul>
           <li><a href="index.html">Home</a></li>
           <li><a href="create-post.html">Create Post</a></li>
@@ -36,58 +50,61 @@
 
       <section>
         <h2>Latest Posts</h2>
-
-        <article>
-          <img
-            src="https://picsum.photos/seed/post1/400/250"
-            alt="Students studying together in a library"
-            width="400"
-            height="250"
-          />
-          <h3>Best Study Spots on Campus</h3>
-          <p>By Ali Khan | 24 Nov 2026</p>
-          <p>
-            From the quiet library corner to the sunny courtyard, here are the
-            places where I actually get work done.
-          </p>
-          <button type="button">Like</button>
-        </article>
-
-        <article>
-          <img
-            src="https://picsum.photos/seed/post2/400/250"
-            alt="Students walking across a university campus"
-            width="400"
-            height="250"
-          />
-          <h3>Surviving Your First Semester</h3>
-          <p>By Sara Ahmed | 25 Nov 2026</p>
-          <p>
-            Simple habits that helped me manage deadlines, make friends and
-            still get enough sleep in my first term.
-          </p>
-          <button type="button">Like</button>
-        </article>
-
-        <article>
-          <img
-            src="https://picsum.photos/seed/post3/400/250"
-            alt="Students at a society recruitment stall"
-            width="400"
-            height="250"
-          />
-          <h3>Society Recruitment Week: What to Join</h3>
-          <p>By Usman Raza | 26 Nov 2026</p>
-          <p>
-            A quick guide to the societies worth your time, and how to choose
-            without overloading your schedule.
-          </p>
-          <button type="button">Like</button>
-        </article>
+        <div class="post-grid">
+          <article class="post-card">
+            <img
+              src="https://picsum.photos/seed/post1/400/250"
+              alt="Students studying together in a library"
+              width="400"
+              height="250"
+            />
+            <h3>Best Study Spots on Campus</h3>
+            <p>By Ali Khan | 24 Nov 2026</p>
+            <p>
+              From the quiet library corner to the sunny courtyard, here are the
+              places where I actually get work done.
+            </p>
+            <button type="button">Like</button>
+          </article>
+        </div>
+        <div class="post-grid">
+          <article class="post-card">
+            <img
+              src="https://picsum.photos/seed/post2/400/250"
+              alt="Students walking across a university campus"
+              width="400"
+              height="250"
+            />
+            <h3>Surviving Your First Semester</h3>
+            <p>By Sara Ahmed | 25 Nov 2026</p>
+            <p>
+              Simple habits that helped me manage deadlines, make friends and
+              still get enough sleep in my first term.
+            </p>
+            <button type="button">Like</button>
+          </article>
+        </div>
+        <div class="post-grid">
+          <article class="post-card">
+            <img
+              src="https://picsum.photos/seed/post3/400/250"
+              alt="Students at a society recruitment stall"
+              width="400"
+              height="250"
+            />
+            <h3>Society Recruitment Week: What to Join</h3>
+            <p>By Usman Raza | 26 Nov 2026</p>
+            <p>
+              A quick guide to the societies worth your time, and how to choose
+              without overloading your schedule.
+            </p>
+            <button type="button">Like</button>
+          </article>
+        </div>
       </section>
     </main>
 
-    <footer>
+    <footer class="site-footer">
       <p>&copy; 2026 CampusBuzz. Connect. Share. Discover campus life.</p>
     </footer>
   </body>

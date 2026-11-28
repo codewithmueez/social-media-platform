@@ -1,58 +1,84 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login | CampusBuzz</title>
-  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | CampusBuzz</title>
+    <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="index.html" class="brand">
+        <img
+          src="images/logo.svg"
+          alt="CampusBuzz logo"
+          width="48"
+          height="48"
+        />
+        <span>CampusBuzz</span>
+      </a>
+      <nav class="site-nav">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="create-post.html">Create Post</a></li>
+          <li><a href="profile.html">Profile</a></li>
+          <li><a href="login.html">Login</a></li>
+          <li><a href="register.html">Register</a></li>
+        </ul>
+      </nav>
+    </header>
 
-  <header>
-    <img src="images/logo.svg" alt="CampusBuzz logo" width="48" height="48">
-    <span>CampusBuzz</span>
-    <nav>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="create-post.html">Create Post</a></li>
-        <li><a href="profile.html">Profile</a></li>
-        <li><a href="login.html">Login</a></li>
-        <li><a href="register.html">Register</a></li>
-      </ul>
-    </nav>
-  </header>
+    <main>
+      <section>
+        <h1>Login</h1>
+        <p>Welcome back to CampusBuzz!</p>
 
-  <main>
-    <section>
-      <h1>Login</h1>
-      <p>Welcome back to CampusBuzz!</p>
+        <form action="#" method="post" class="form">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="you@university.edu"
+              autocomplete="email"
+              required
+            />
+          </div>
 
-      <form action="#" method="post">
-        <div>
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email" placeholder="you@university.edu" autocomplete="email" required>
-        </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
 
-        <div>
-          <label for="password">Password</label>
-          <input type="password" id="password" name="password" autocomplete="current-password" required>
-        </div>
+          <div class="form-check">
+            <input type="checkbox" id="remember" name="remember" />
+            <label for="remember">Remember me</label>
+          </div>
 
-        <div>
-          <input type="checkbox" id="remember" name="remember">
-          <label for="remember">Remember me</label>
-        </div>
+          <button type="submit" class="btn">Login</button>
+        </form>
 
-        <button type="submit">Login</button>
-      </form>
+        <p>Don't have an account? <a href="register.html">Register here</a>.</p>
+      </section>
+    </main>
 
-      <p>Don't have an account? <a href="register.html">Register here</a>.</p>
-    </section>
-  </main>
-
-  <footer>
-    <p>&copy; 2026 CampusBuzz. Connect. Share. Discover campus life.</p>
-  </footer>
-
-</body>
+    <footer class="site-footer">
+      <p>&copy; 2026 CampusBuzz. Connect. Share. Discover campus life.</p>
+    </footer>
+  </body>
 </html>

@@ -5,12 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Profile | CampusBuzz</title>
     <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header>
-      <img src="images/logo.svg" alt="CampusBuzz logo" width="48" height="48" />
-      <span>CampusBuzz</span>
-      <nav>
+    <header class="site-header">
+      <a href="index.html" class="brand">
+        <img
+          src="images/logo.svg"
+          alt="CampusBuzz logo"
+          width="48"
+          height="48"
+        />
+        <span>CampusBuzz</span>
+      </a>
+      <nav class="site-nav">
         <ul>
           <li><a href="index.html">Home</a></li>
           <li><a href="create-post.html">Create Post</a></li>
@@ -34,7 +49,7 @@
 
       <section>
         <h2>Statistics</h2>
-        <table>
+        <table class="stats-table"></table>
           <caption>
             Profile statistics
           </caption>
@@ -70,7 +85,7 @@
       </section>
     </main>
 
-    <footer>
+    <footer class="site-footer">
       <p>&copy; 2026 CampusBuzz. Connect. Share. Discover campus life.</p>
     </footer>
   </body>
