@@ -18,4 +18,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-Day 4: Custom CSS and Styling complete.
+Bootstrap navbar, cards and forms.
