@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Home | CampusBuzz</title>
     <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -13,99 +17,162 @@
     />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
-    <header class="site-header">
-      <a href="index.html" class="brand">
-        <img
-          src="images/logo.svg"
-          alt="CampusBuzz logo"
-          width="48"
-          height="48"
-        />
-        <span>CampusBuzz</span>
-      </a>
-      <nav class="site-nav">
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="create-post.html">Create Post</a></li>
-          <li><a href="profile.html">Profile</a></li>
-          <li><a href="login.html">Login</a></li>
-          <li><a href="register.html">Register</a></li>
-        </ul>
+  <body class="d-flex flex-column min-vh-100">
+    <header>
+      <nav class="navbar navbar-expand-lg site-navbar border-bottom sticky-top">
+        <div class="container">
+          <a
+            class="navbar-brand d-flex align-items-center gap-2"
+            href="index.html"
+          >
+            <img
+              src="images/logo.svg"
+              alt="CampusBuzz logo"
+              width="40"
+              height="40"
+            />
+            CampusBuzz
+          </a>
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNav"
+            aria-controls="mainNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+              <li class="nav-item">
+                <a class="nav-link active" aria-current="page" href="index.html"
+                  >Home</a
+                >
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="create-post.html">Create Post</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="profile.html">Profile</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="login.html">Login</a>
+              </li>
+              <li class="nav-item">
+                <a class="btn btn-primary" href="register.html">Register</a>
+              </li>
+            </ul>
+          </div>
+        </div>
       </nav>
     </header>
 
-    <main>
-      <section>
-        <h1>Welcome to CampusBuzz</h1>
-        <p>
+    <main class="container py-5 flex-grow-1">
+      <section class="mb-5">
+        <h1 class="display-5 fw-bold">Welcome to CampusBuzz</h1>
+        <p class="lead">
           Connect. Share. Discover campus life. Publish your articles, follow
           fellow students, and join the conversation.
         </p>
-        <p>
-          <a href="register.html">Create an account</a> or
-          <a href="login.html">log in</a> to get started.
-        </p>
+        <a href="register.html" class="btn btn-primary me-2"
+          >Create an account</a
+        >
+        <a href="login.html" class="btn btn-outline-primary">Log in</a>
       </section>
 
       <section>
-        <h2>Latest Posts</h2>
-        <div class="post-grid">
-          <article class="post-card">
-            <img
-              src="https://picsum.photos/seed/post1/400/250"
-              alt="Students studying together in a library"
-              width="400"
-              height="250"
-            />
-            <h3>Best Study Spots on Campus</h3>
-            <p>By Ali Khan | 24 Nov 2026</p>
-            <p>
-              From the quiet library corner to the sunny courtyard, here are the
-              places where I actually get work done.
-            </p>
-            <button type="button">Like</button>
-          </article>
-        </div>
-        <div class="post-grid">
-          <article class="post-card">
-            <img
-              src="https://picsum.photos/seed/post2/400/250"
-              alt="Students walking across a university campus"
-              width="400"
-              height="250"
-            />
-            <h3>Surviving Your First Semester</h3>
-            <p>By Sara Ahmed | 25 Nov 2026</p>
-            <p>
-              Simple habits that helped me manage deadlines, make friends and
-              still get enough sleep in my first term.
-            </p>
-            <button type="button">Like</button>
-          </article>
-        </div>
-        <div class="post-grid">
-          <article class="post-card">
-            <img
-              src="https://picsum.photos/seed/post3/400/250"
-              alt="Students at a society recruitment stall"
-              width="400"
-              height="250"
-            />
-            <h3>Society Recruitment Week: What to Join</h3>
-            <p>By Usman Raza | 26 Nov 2026</p>
-            <p>
-              A quick guide to the societies worth your time, and how to choose
-              without overloading your schedule.
-            </p>
-            <button type="button">Like</button>
-          </article>
+        <h2 class="h3 mb-4">Latest Posts</h2>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+          <div class="col">
+            <article class="card post-card h-100">
+              <img
+                src="https://picsum.photos/seed/post1/400/250"
+                class="card-img-top"
+                alt="Students studying together in a library"
+              />
+              <div class="card-body d-flex flex-column">
+                <h3 class="card-title h5">Best Study Spots on Campus</h3>
+                <p class="small text-body-secondary mb-2">
+                  By Ali Khan | 24 Nov 2026
+                </p>
+                <p class="card-text">
+                  From the quiet library corner to the sunny courtyard, here are
+                  the places where I actually get work done.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary mt-auto align-self-start"
+                >
+                  Like
+                </button>
+              </div>
+            </article>
+          </div>
+          <div class="col">
+            <article class="card post-card h-100">
+              <img
+                src="https://picsum.photos/seed/post2/400/250"
+                class="card-img-top"
+                alt="Students walking across a university campus"
+              />
+              <div class="card-body d-flex flex-column">
+                <h3 class="card-title h5">Surviving Your First Semester</h3>
+                <p class="small text-body-secondary mb-2">
+                  By Sara Ahmed | 25 Nov 2026
+                </p>
+                <p class="card-text">
+                  Simple habits that helped me manage deadlines, make friends
+                  and still get enough sleep in my first term.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary mt-auto align-self-start"
+                >
+                  Like
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <div class="col">
+            <article class="card post-card h-100">
+              <img
+                src="https://picsum.photos/seed/post3/400/250"
+                class="card-img-top"
+                alt="Students at a society recruitment stall"
+              />
+              <div class="card-body d-flex flex-column">
+                <h3 class="card-title h5">
+                  Society Recruitment Week: What to Join
+                </h3>
+                <p class="small text-body-secondary mb-2">
+                  By Usman Raza | 26 Nov 2026
+                </p>
+                <p class="card-text">
+                  A quick guide to the societies worth your time, and how to
+                  choose without overloading your schedule.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary mt-auto align-self-start"
+                >
+                  Like
+                </button>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p>&copy; 2026 CampusBuzz. Connect. Share. Discover campus life.</p>
+    <footer class="border-top py-4 text-center text-body-secondary">
+      <p class="mb-0">
+        &copy; 2026 CampusBuzz. Connect. Share. Discover campus life.
+      </p>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>

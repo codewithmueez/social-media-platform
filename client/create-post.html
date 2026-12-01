@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Create Post | CampusBuzz</title>
     <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,75 +17,122 @@
     />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
-    <header class="site-header">
-      <a href="index.html" class="brand">
-        <img
-          src="images/logo.svg"
-          alt="CampusBuzz logo"
-          width="48"
-          height="48"
-        />
-        <span>CampusBuzz</span>
-      </a>
-      <nav class="site-nav">
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="create-post.html">Create Post</a></li>
-          <li><a href="profile.html">Profile</a></li>
-          <li><a href="login.html">Login</a></li>
-          <li><a href="register.html">Register</a></li>
-        </ul>
+  <body class="d-flex flex-column min-vh-100">
+    <header>
+      <nav class="navbar navbar-expand-lg site-navbar border-bottom sticky-top">
+        <div class="container">
+          <a
+            class="navbar-brand d-flex align-items-center gap-2"
+            href="index.html"
+          >
+            <img
+              src="images/logo.svg"
+              alt="CampusBuzz logo"
+              width="40"
+              height="40"
+            />
+            CampusBuzz
+          </a>
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNav"
+            aria-controls="mainNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+              <li class="nav-item">
+                <a class="nav-link" href="index.html">Home</a>
+              </li>
+              <li class="nav-item">
+                <a
+                  class="nav-link active"
+                  aria-current="page"
+                  href="create-post.html"
+                  >Create Post</a
+                >
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="profile.html">Profile</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="login.html">Login</a>
+              </li>
+              <li class="nav-item">
+                <a class="btn btn-primary" href="register.html">Register</a>
+              </li>
+            </ul>
+          </div>
+        </div>
       </nav>
     </header>
 
-    <main>
+    <main class="container py-5 flex-grow-1">
       <section>
-        <h1>Create a Post</h1>
-        <p>Share an article with the CampusBuzz community.</p>
+        <div class="row justify-content-center">
+          <div class="col-lg-8">
+            <div class="card card-body p-4">
+              <h1 class="h3 mb-1">Create a Post</h1>
+              <p class="text-body-secondary">
+                Share an article with the CampusBuzz community.
+              </p>
 
-        <form
-          action="#"
-          method="post"
-          enctype="multipart/form-data"
-          class="form form-wide"
-        >
-          <div class="form-group">
-            <label for="title">Title</label>
-            <input
-              type="text"
-              id="title"
-              name="title"
-              placeholder="Give your post a title"
-              maxlength="120"
-              required
-            />
+              <form action="#" method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                  <label for="title" class="form-label">Title</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="title"
+                    name="title"
+                    placeholder="Give your post a title"
+                    maxlength="120"
+                    required
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label for="content" class="form-label">Article</label>
+                  <textarea
+                    class="form-control"
+                    id="content"
+                    name="content"
+                    rows="10"
+                    placeholder="Write your article here..."
+                    required
+                  ></textarea>
+                </div>
+
+                <div class="mb-3">
+                  <label for="image" class="form-label">Cover image</label>
+                  <input
+                    type="file"
+                    class="form-control"
+                    id="image"
+                    name="image"
+                    accept="image/*"
+                  />
+                </div>
+
+                <button type="submit" class="btn btn-primary">Publish</button>
+                <a href="index.html" class="btn btn-outline-primary">Cancel</a>
+              </form>
+            </div>
           </div>
-
-          <div class="form-group">
-            <label for="content">Article</label>
-            <textarea
-              id="content"
-              name="content"
-              rows="10"
-              placeholder="Write your article here..."
-              required
-            ></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="image">Cover image</label>
-            <input type="file" id="image" name="image" accept="image/*" />
-          </div>
-
-          <button type="submit" class="btn">Publish</button>
-          <a href="index.html" class="btn btn-outline">Cancel</a>
-        </form>
+        </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p>&copy; 2026 CampusBuzz. Connect. Share. Discover campus life.</p>
+    <footer class="border-top py-4 text-center text-body-secondary">
+      <p class="mb-0">
+        &copy; 2026 CampusBuzz. Connect. Share. Discover campus life.
+      </p>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>
