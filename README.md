@@ -18,4 +18,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-Bootstrap navbar, cards and forms.
+JS basics and validation functions
