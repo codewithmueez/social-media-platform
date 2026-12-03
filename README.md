@@ -18,4 +18,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-JS basics and validation functions
+render posts with arrays and loops
