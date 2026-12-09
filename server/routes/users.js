@@ -28,16 +28,19 @@ function toProfile(user, postsCount) {
 }
 
 // GET /api/users/:id   (protected)
-router.get("/:id", checkId, async (req, res, next) => {
+// GET /api/users/:id/posts   (protected)
+router.get("/:id/posts", checkId, async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.id).select("-password");
-
-    if (!user) {
+    const exists = await User.exists({ _id: req.params.id });
+    if (!exists) {
       return res.status(404).json({ error: "User not found." });
     }
 
-    const postsCount = await Post.countDocuments({ author: user._id });
-    res.json(toProfile(user, postsCount));
+    const posts = await Post.find({ author: req.params.id })
+      .sort({ createdAt: -1 })
+      .populate("author", "name username");
+
+    res.json(posts);
   } catch (error) {
     next(error);
   }

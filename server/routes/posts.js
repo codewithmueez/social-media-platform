@@ -1,17 +1,35 @@
 const express = require("express");
-const posts = require("../data/posts");
+const fs = require("fs");
+const path = require("path");
+const mongoose = require("mongoose");
+
+const Post = require("../models/Post");
+const User = require("../models/User");
+const Comment = require("../models/Comment");
+const { uploadImage, UPLOAD_DIR } = require("../middleware/upload");
 
 const router = express.Router();
 
-let nextId = posts.length + 1;
+const AUTHOR_FIELDS = "name username";
 
-// Small helper: check the body of POST and PUT requests
+// ----- helpers -----
+function checkId(req, res, next) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: "Invalid post id." });
+  }
+  next();
+}
+
 function validatePost(body) {
   const { title, content } = body || {};
   const errors = [];
 
-  if (typeof title !== "string" || title.trim().length < 3) {
-    errors.push("Title must be at least 3 characters.");
+  if (
+    typeof title !== "string" ||
+    title.trim().length < 3 ||
+    title.trim().length > 120
+  ) {
+    errors.push("Title must be 3 to 120 characters.");
   }
   if (typeof content !== "string" || content.trim().length < 10) {
     errors.push("Content must be at least 10 characters.");
@@ -19,79 +37,164 @@ function validatePost(body) {
   return errors;
 }
 
-// GET /api/posts            (optional: ?search=ali)
-router.get("/", (req, res) => {
-  const search = (req.query.search || "").toLowerCase();
+// Delete a stored image file (only inside our uploads folder)
+function removeFile(imagePath) {
+  if (!imagePath || !imagePath.startsWith("/uploads/")) return;
+  const file = path.join(UPLOAD_DIR, path.basename(imagePath));
+  fs.unlink(file, (error) => {
+    if (error && error.code !== "ENOENT")
+      console.error("Could not delete file:", error.message);
+  });
+}
 
-  if (!search) {
-    return res.json(posts);
+// If a request fails AFTER multer saved its file, don't leave an orphan behind
+function removeUploaded(req) {
+  if (req.file) fs.unlink(req.file.path, () => {});
+}
+
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function isOwner(post, user) {
+  return post.author.toString() === user._id.toString();
+}
+
+// ----- routes (all protected: server.js mounts them behind protect) -----
+
+// GET /api/posts            (optional: ?search=ali, matches title or author)
+router.get("/", async (req, res, next) => {
+  try {
+    const search = (req.query.search || "").toString().trim();
+    let filter = {};
+
+    if (search) {
+      const regex = new RegExp(escapeRegex(search), "i");
+      const matchingUsers = await User.find({
+        $or: [{ name: regex }, { username: regex }],
+      }).select("_id");
+
+      filter = {
+        $or: [
+          { title: regex },
+          { author: { $in: matchingUsers.map((u) => u._id) } },
+        ],
+      };
+    }
+
+    const posts = await Post.find(filter)
+      .sort({ createdAt: -1 })
+      .populate("author", AUTHOR_FIELDS);
+
+    res.json(posts);
+  } catch (error) {
+    next(error);
   }
-
-  const results = posts.filter(
-    (post) =>
-      post.title.toLowerCase().includes(search) ||
-      post.author.toLowerCase().includes(search),
-  );
-  res.json(results);
 });
 
 // GET /api/posts/:id
-router.get("/:id", (req, res) => {
-  const post = posts.find((item) => item.id === Number(req.params.id));
+router.get("/:id", checkId, async (req, res, next) => {
+  try {
+    const post = await Post.findById(req.params.id).populate(
+      "author",
+      AUTHOR_FIELDS,
+    );
 
-  if (!post) {
-    return res.status(404).json({ error: "Post not found" });
+    if (!post) {
+      return res.status(404).json({ error: "Post not found." });
+    }
+    res.json(post);
+  } catch (error) {
+    next(error);
   }
-  res.json(post);
 });
 
-// POST /api/posts
-router.post("/", (req, res) => {
-  const errors = validatePost(req.body);
-  if (errors.length > 0) {
-    return res.status(400).json({ errors });
+// POST /api/posts   (multipart/form-data: title, content, image)
+router.post("/", uploadImage, async (req, res, next) => {
+  try {
+    const errors = validatePost(req.body);
+    if (errors.length > 0) {
+      removeUploaded(req);
+      return res.status(400).json({ errors });
+    }
+
+    const post = await Post.create({
+      title: req.body.title.trim(),
+      content: req.body.content.trim(),
+      image: req.file ? `/uploads/${req.file.filename}` : "",
+      author: req.user._id,
+    });
+
+    await post.populate("author", AUTHOR_FIELDS);
+    res.status(201).json(post);
+  } catch (error) {
+    removeUploaded(req);
+    next(error);
   }
-
-  const post = {
-    id: nextId++,
-    title: req.body.title.trim(),
-    content: req.body.content.trim(),
-    author: (req.body.author || "Anonymous").trim(),
-    likes: 0,
-  };
-
-  posts.unshift(post);
-  res.status(201).json(post); // 201 = Created
 });
 
-// PUT /api/posts/:id
-router.put("/:id", (req, res) => {
-  const post = posts.find((item) => item.id === Number(req.params.id));
+// PUT /api/posts/:id   (owner only; a new image replaces the old one)
+router.put("/:id", checkId, uploadImage, async (req, res, next) => {
+  try {
+    const post = await Post.findById(req.params.id);
 
-  if (!post) {
-    return res.status(404).json({ error: "Post not found" });
+    if (!post) {
+      removeUploaded(req);
+      return res.status(404).json({ error: "Post not found." });
+    }
+    if (!isOwner(post, req.user)) {
+      removeUploaded(req);
+      return res
+        .status(403)
+        .json({ error: "You can only edit your own posts." });
+    }
+
+    const errors = validatePost(req.body);
+    if (errors.length > 0) {
+      removeUploaded(req);
+      return res.status(400).json({ errors });
+    }
+
+    const oldImage = post.image;
+    post.title = req.body.title.trim();
+    post.content = req.body.content.trim();
+    if (req.file) {
+      post.image = `/uploads/${req.file.filename}`;
+    }
+
+    await post.save();
+    if (req.file) removeFile(oldImage); // only after the save succeeded
+
+    await post.populate("author", AUTHOR_FIELDS);
+    res.json(post);
+  } catch (error) {
+    removeUploaded(req);
+    next(error);
   }
-
-  const errors = validatePost(req.body);
-  if (errors.length > 0) {
-    return res.status(400).json({ errors });
-  }
-
-  post.title = req.body.title.trim();
-  post.content = req.body.content.trim();
-  res.json(post);
 });
 
-// DELETE /api/posts/:id
-router.delete("/:id", (req, res) => {
-  const index = posts.findIndex((item) => item.id === Number(req.params.id));
+// DELETE /api/posts/:id   (owner only; also removes its comments and image)
+router.delete("/:id", checkId, async (req, res, next) => {
+  try {
+    const post = await Post.findById(req.params.id);
 
-  if (index === -1) {
-    return res.status(404).json({ error: "Post not found" });
+    if (!post) {
+      return res.status(404).json({ error: "Post not found." });
+    }
+    if (!isOwner(post, req.user)) {
+      return res
+        .status(403)
+        .json({ error: "You can only delete your own posts." });
+    }
+
+    await Comment.deleteMany({ post: post._id });
+    await post.deleteOne();
+    removeFile(post.image);
+
+    res.json({ message: "Post deleted." });
+  } catch (error) {
+    next(error);
   }
-
-  posts.splice(index, 1);
-  res.json({ message: "Post deleted" });
 });
 
 module.exports = router;

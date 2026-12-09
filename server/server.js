@@ -5,6 +5,7 @@ const express = require("express");
 const cors = require("cors");
 const protect = require("./middleware/auth");
 const usersRouter = require("./routes/users");
+const path = require("path");
 
 const connectDB = require("./config/db");
 const logger = require("./middleware/logger");
@@ -19,6 +20,10 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 app.use(logger);
+app.use("/uploads", express.static(path.join(__dirname, "uploads"))); // serves images
+app.use("/api/auth", authRouter);
+app.use("/api/users", protect, usersRouter);
+app.use("/api/posts", protect, postsRouter);
 
 // ----- Routes -----
 app.get("/", (req, res) => {
