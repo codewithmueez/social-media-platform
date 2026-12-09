@@ -1,21 +1,22 @@
-// ========== CampusBuzz server (Day 11: Express) ==========
+// ========== CampusBuzz server (Day 13: auth) ==========
 require("dotenv").config(); // load .env FIRST
 
 const express = require("express");
 const cors = require("cors");
-const connectDB = require("./config/db");
 
+const connectDB = require("./config/db");
 const logger = require("./middleware/logger");
 const errorHandler = require("./middleware/errorHandler");
+const authRouter = require("./routes/auth");
 const postsRouter = require("./routes/posts");
 
-const app = express();
+const app = express(); // app is created HERE
 const PORT = process.env.PORT || 5000;
 
 // ----- Middleware (order matters: top to bottom) -----
-app.use(cors()); // allow the browser frontend to call this API
-app.use(express.json()); // parse JSON request bodies into req.body
-app.use(logger); // log every request
+app.use(cors());
+app.use(express.json());
+app.use(logger);
 
 // ----- Routes -----
 app.get("/", (req, res) => {
@@ -31,6 +32,7 @@ app.get("/api/error-test", () => {
   throw new Error("This is a test error");
 });
 
+app.use("/api/auth", authRouter);
 app.use("/api/posts", postsRouter);
 
 // ----- 404 for anything that didn't match above -----
@@ -43,6 +45,9 @@ app.use(errorHandler);
 
 async function start() {
   try {
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is missing. Add it to server/.env");
+    }
     await connectDB();
     app.listen(PORT, () => {
       console.log(`CampusBuzz server running at http://localhost:${PORT}`);
