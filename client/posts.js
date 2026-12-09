@@ -127,18 +127,18 @@ searchInput.addEventListener("input", () => {
 });
 
 renderPosts(posts);
-// 6. Like button: ONE listener on the grid (event delegation),
+// 6. Like button with jQuery: ONE delegated listener on the grid,
 // because the cards are re-created every time we render
-const postGrid = document.getElementById("postGrid");
-
-postGrid.addEventListener("click", (event) => {
-  const button = event.target.closest(".like-btn");
-  if (!button) return; // the click wasn't on a Like button
-
-  const id = Number(button.dataset.id); // data-id is text, so convert to a number
+$("#postGrid").on("click", ".like-btn", function () {
+  const $button = $(this); // the Like button that was clicked
+  const id = Number($button.data("id"));
   const post = posts.find((item) => item.id === id);
   if (!post) return;
 
   post.likes += 1;
-  button.textContent = `Like (${post.likes})`;
+  $button.text(`Like (${post.likes})`);
+
+  // Small pulse. We animate opacity, not fadeOut, because fadeOut would
+  // remove the button from the layout and make the card jump.
+  $button.animate({ opacity: 0.4 }, 100).animate({ opacity: 1 }, 100);
 });

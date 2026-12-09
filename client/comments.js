@@ -1,14 +1,14 @@
-// ========== CampusBuzz: comments with localStorage (Day 8) ==========
+// ========== CampusBuzz: comments with jQuery + localStorage (Day 9) ==========
 
 const COMMENTS_KEY = "campusbuzz-comments";
 
-const commentForm = document.getElementById("commentForm");
-const commentAuthor = document.getElementById("commentAuthor");
-const commentText = document.getElementById("commentText");
-const commentList = document.getElementById("commentList");
-const commentCount = document.getElementById("commentCount");
+const $commentForm = $("#commentForm");
+const $commentAuthor = $("#commentAuthor");
+const $commentText = $("#commentText");
+const $commentList = $("#commentList");
+const $commentCount = $("#commentCount");
 
-// --- Storage (wrapped in try/catch because storage and JSON.parse can fail) ---
+// --- Storage (try/catch because storage and JSON.parse can fail) ---
 function loadComments() {
   try {
     const raw = localStorage.getItem(COMMENTS_KEY);
@@ -30,78 +30,71 @@ function saveComments() {
   }
 }
 
-// --- Error helpers (same idea as register.js) ---
-function setError(input, message) {
-  input.classList.add("is-invalid");
-  input.nextElementSibling.textContent = message;
+// --- Error helpers ---
+function setError($input, message) {
+  $input.addClass("is-invalid");
+  $input.next(".invalid-feedback").text(message);
 }
 
-function clearError(input) {
-  input.classList.remove("is-invalid");
-  input.nextElementSibling.textContent = "";
+function clearError($input) {
+  $input.removeClass("is-invalid");
+  $input.next(".invalid-feedback").text("");
 }
 
-// --- Rendering: createElement + textContent only (never innerHTML for user text) ---
+// --- Rendering: jQuery .text() only, never .html() for user text ---
 function createCommentItem(comment) {
-  const item = document.createElement("li");
-  item.className = "list-group-item";
+  const $item = $("<li>").addClass("list-group-item");
 
-  const header = document.createElement("div");
-  header.className = "d-flex justify-content-between align-items-center";
+  const $header = $("<div>").addClass(
+    "d-flex justify-content-between align-items-center",
+  );
+  $("<strong>").text(comment.author).appendTo($header);
+  $("<small>")
+    .addClass("text-body-secondary")
+    .text(comment.date)
+    .appendTo($header);
 
-  const author = document.createElement("strong");
-  author.textContent = comment.author;
+  const $text = $("<p>").addClass("mb-0 mt-1").text(comment.text);
 
-  const date = document.createElement("small");
-  date.className = "text-body-secondary";
-  date.textContent = comment.date;
-
-  header.append(author, date);
-
-  const text = document.createElement("p");
-  text.className = "mb-0 mt-1";
-  text.textContent = comment.text;
-
-  item.append(header, text);
-  return item;
+  return $item.append($header, $text);
 }
 
 function renderComments() {
-  commentList.textContent = ""; // clear the list safely
-  commentCount.textContent = `(${comments.length})`;
+  $commentList.empty();
+  $commentCount.text(`(${comments.length})`);
 
   if (comments.length === 0) {
-    const empty = document.createElement("li");
-    empty.className = "list-group-item text-body-secondary";
-    empty.textContent = "No comments yet. Be the first to say something!";
-    commentList.appendChild(empty);
+    $("<li>")
+      .addClass("list-group-item text-body-secondary")
+      .text("No comments yet. Be the first to say something!")
+      .appendTo($commentList);
     return;
   }
 
   comments.forEach((comment) => {
-    commentList.appendChild(createCommentItem(comment));
+    $commentList.append(createCommentItem(comment));
   });
 }
 
 // --- Form submit ---
-commentForm.addEventListener("submit", (event) => {
+$commentForm.on("submit", function (event) {
   event.preventDefault();
 
   try {
-    clearError(commentAuthor);
-    clearError(commentText);
+    clearError($commentAuthor);
+    clearError($commentText);
 
-    const author = commentAuthor.value.trim();
-    const text = commentText.value.trim();
+    const author = $commentAuthor.val().trim();
+    const text = $commentText.val().trim();
     let isValid = true;
 
     if (author.length < 2) {
-      setError(commentAuthor, "Name must be at least 2 characters.");
+      setError($commentAuthor, "Name must be at least 2 characters.");
       isValid = false;
     }
 
     if (text.length < 3 || text.length > 300) {
-      setError(commentText, "Comment must be between 3 and 300 characters.");
+      setError($commentText, "Comment must be between 3 and 300 characters.");
       isValid = false;
     }
 
@@ -116,15 +109,19 @@ commentForm.addEventListener("submit", (event) => {
     comments.unshift({ author, text, date }); // newest first
     saveComments();
     renderComments();
-    commentForm.reset();
+
+    // The newest comment is the first <li>: slide it in
+    $commentList.children().first().hide().slideDown(200);
+
+    $commentForm[0].reset(); // [0] gives the plain DOM form, which has reset()
   } catch (error) {
     console.error("Comment form error:", error);
   }
 });
 
 // Clear errors while typing
-commentAuthor.addEventListener("input", () => clearError(commentAuthor));
-commentText.addEventListener("input", () => clearError(commentText));
+$commentAuthor.on("input", () => clearError($commentAuthor));
+$commentText.on("input", () => clearError($commentText));
 
 // Show saved comments on page load
 renderComments();
