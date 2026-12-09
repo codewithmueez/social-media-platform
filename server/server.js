@@ -3,6 +3,8 @@ require("dotenv").config(); // load .env FIRST
 
 const express = require("express");
 const cors = require("cors");
+const protect = require("./middleware/auth");
+const usersRouter = require("./routes/users");
 
 const connectDB = require("./config/db");
 const logger = require("./middleware/logger");
@@ -33,6 +35,9 @@ app.get("/api/error-test", () => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/users", protect, usersRouter); // protect runs first
+app.use("/api/posts", postsRouter);
 app.use("/api/posts", postsRouter);
 
 // ----- 404 for anything that didn't match above -----
