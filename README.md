@@ -18,4 +18,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-DOM, events and error handling complete.
+jQuery and API calls
