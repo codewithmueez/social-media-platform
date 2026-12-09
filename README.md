@@ -18,4 +18,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-MongoDB connection and models
+Register and login API
