@@ -80,9 +80,10 @@ function createPostCard(post) {
             By ${post.author} | ${post.date}
           </p>
           <p class="card-text">${post.excerpt}</p>
-          <button
+                    <button
             type="button"
-            class="btn btn-outline-primary mt-auto align-self-start"
+            class="btn btn-outline-primary like-btn mt-auto align-self-start"
+            data-id="${post.id}"
           >
             Like (${post.likes})
           </button>
@@ -126,3 +127,18 @@ searchInput.addEventListener("input", () => {
 });
 
 renderPosts(posts);
+// 6. Like button: ONE listener on the grid (event delegation),
+// because the cards are re-created every time we render
+const postGrid = document.getElementById("postGrid");
+
+postGrid.addEventListener("click", (event) => {
+  const button = event.target.closest(".like-btn");
+  if (!button) return; // the click wasn't on a Like button
+
+  const id = Number(button.dataset.id); // data-id is text, so convert to a number
+  const post = posts.find((item) => item.id === id);
+  if (!post) return;
+
+  post.likes += 1;
+  button.textContent = `Like (${post.likes})`;
+});
