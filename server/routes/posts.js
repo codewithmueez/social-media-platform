@@ -197,4 +197,86 @@ router.delete("/:id", checkId, async (req, res, next) => {
   }
 });
 
+// POST /api/posts/:id/like   (toggle: like, or unlike if already liked)
+router.post("/:id/like", checkId, async (req, res, next) => {
+  try {
+    const userId = req.user._id;
+
+    // The filter only matches if this user has NOT liked yet, and $addToSet
+    // never stores the same id twice, so a user can like a post only once.
+    let post = await Post.findOneAndUpdate(
+      { _id: req.params.id, likes: { $ne: userId } },
+      { $addToSet: { likes: userId } },
+      { new: true },
+    );
+    let liked = true;
+
+    if (!post) {
+      // Either the post doesn't exist, or the user already liked it: unlike
+      post = await Post.findOneAndUpdate(
+        { _id: req.params.id },
+        { $pull: { likes: userId } },
+        { new: true },
+      );
+      liked = false;
+    }
+
+    if (!post) {
+      return res.status(404).json({ error: "Post not found." });
+    }
+
+    res.json({ liked, likesCount: post.likes.length });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/posts/:id/comments   (newest first)
+router.get("/:id/comments", checkId, async (req, res, next) => {
+  try {
+    const exists = await Post.exists({ _id: req.params.id });
+    if (!exists) {
+      return res.status(404).json({ error: "Post not found." });
+    }
+
+    const comments = await Comment.find({ post: req.params.id })
+      .sort({ createdAt: -1 })
+      .populate("author", AUTHOR_FIELDS);
+
+    res.json(comments);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/posts/:id/comments
+router.post("/:id/comments", checkId, async (req, res, next) => {
+  try {
+    const exists = await Post.exists({ _id: req.params.id });
+    if (!exists) {
+      return res.status(404).json({ error: "Post not found." });
+    }
+
+    const raw = (req.body || {}).text;
+    const text = typeof raw === "string" ? raw.trim() : "";
+
+    if (text.length < 1 || text.length > 300) {
+      return res
+        .status(400)
+        .json({ errors: ["Comment must be 1 to 300 characters."] });
+    }
+
+    const comment = await Comment.create({
+      text,
+      post: req.params.id,
+      author: req.user._id,
+    });
+
+    await comment.populate("author", AUTHOR_FIELDS);
+    res.status(201).json(comment);
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;
