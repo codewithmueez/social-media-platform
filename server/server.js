@@ -3,6 +3,7 @@ require("dotenv").config(); // load .env FIRST
 
 const express = require("express");
 const cors = require("cors");
+const connectDB = require("./config/db");
 
 const logger = require("./middleware/logger");
 const errorHandler = require("./middleware/errorHandler");
@@ -40,6 +41,16 @@ app.use((req, res) => {
 // ----- Error handler (must be last) -----
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`CampusBuzz server running at http://localhost:${PORT}`);
-});
+async function start() {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`CampusBuzz server running at http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error.message);
+    process.exit(1);
+  }
+}
+
+start();
