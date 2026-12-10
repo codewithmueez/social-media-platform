@@ -2,166 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Home | CampusBuzz</title>
-    <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
+    <title>CampusBuzz</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
   </head>
-  <body class="d-flex flex-column min-vh-100">
-    <header>
-      <nav class="navbar navbar-expand-lg site-navbar border-bottom sticky-top">
-        <div class="container">
-          <a
-            class="navbar-brand d-flex align-items-center gap-2"
-            href="index.html"
-          >
-            <img
-              src="images/logo.svg"
-              alt="CampusBuzz logo"
-              width="40"
-              height="40"
-            />
-            CampusBuzz
-          </a>
-          <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#mainNav"
-            aria-controls="mainNav"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-          >
-            <span class="navbar-toggler-icon"></span>
-          </button>
-          <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-              <li class="nav-item">
-                <a class="nav-link active" aria-current="page" href="index.html"
-                  >Home</a
-                >
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="create-post.html">Create Post</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="profile.html">Profile</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="login.html">Login</a>
-              </li>
-              <li class="nav-item">
-                <a class="btn btn-primary" href="register.html">Register</a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
-    </header>
-
-    <main class="container py-5 flex-grow-1">
-      <section class="mb-5">
-        <h1 class="display-5 fw-bold">Welcome to CampusBuzz</h1>
-        <p class="lead">
-          Connect. Share. Discover campus life. Publish your articles, follow
-          fellow students, and join the conversation.
-        </p>
-        <a href="register.html" class="btn btn-primary me-2"
-          >Create an account</a
-        >
-        <a href="login.html" class="btn btn-outline-primary">Log in</a>
-      </section>
-
-      <section>
-        <h2 class="h3 mb-4">Latest Posts</h2>
-
-        <input
-          type="search"
-          id="searchInput"
-          class="form-control mb-4"
-          placeholder="Search by title or author"
-          aria-label="Search posts"
-        />
-
-        <div
-          class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4"
-          id="postGrid"
-        ></div>
-
-        <p id="noResults" class="text-body-secondary d-none">
-          No posts match your search.
-        </p>
-      </section>
-      <section class="mt-5">
-        <h2 class="h3 mb-3">
-          Join the Discussion
-          <span id="commentCount" class="text-body-secondary fs-6"></span>
-        </h2>
-
-        <form id="commentForm" class="card card-body p-4 mb-4" novalidate>
-          <div class="mb-3">
-            <label for="commentAuthor" class="form-label">Your name</label>
-            <input type="text" class="form-control" id="commentAuthor" />
-            <div class="invalid-feedback"></div>
-          </div>
-          <div class="mb-3">
-            <label for="commentText" class="form-label">Comment</label>
-            <textarea class="form-control" id="commentText" rows="3"></textarea>
-            <div class="invalid-feedback"></div>
-          </div>
-          <button type="submit" class="btn btn-primary align-self-start">
-            Post comment
-          </button>
-        </form>
-
-        <ul id="commentList" class="list-group"></ul>
-      </section>
-      <section class="mt-5">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-          <h2 class="h3 mb-0">From the Community (live data)</h2>
-          <button
-            type="button"
-            id="reloadApiBtn"
-            class="btn btn-outline-primary"
-          >
-            Reload
-          </button>
-        </div>
-
-        <div id="apiLoading" class="text-center py-5 d-none">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
-          </div>
-        </div>
-
-        <div id="apiError" class="alert alert-danger d-none" role="alert"></div>
-
-        <div
-          class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4"
-          id="apiGrid"
-        ></div>
-      </section>
-    </main>
-
-    <footer class="border-top py-4 text-center text-body-secondary">
-      <p class="mb-0">
-        &copy; 2026 CampusBuzz. Connect. Share. Discover campus life.
-      </p>
-    </footer>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="posts.js"></script>
-    <script src="comments.js"></script>
-    <script src="api.js"></script>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
