@@ -3,8 +3,13 @@ export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 // One place that talks to the backend. Returns parsed JSON, or throws an
 // Error whose message is safe to show to the user.
 export async function apiRequest(path, { method = "GET", body, token } = {}) {
+  const isFormData = body instanceof FormData;
   const headers = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+
+  // For FormData we must NOT set Content-Type: the browser adds it,
+  // including the boundary that separates the fields and the file.
+  if (body !== undefined && !isFormData)
+    headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let response;
@@ -12,7 +17,12 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
     response = await fetch(`${API_URL}${path}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body:
+        body === undefined
+          ? undefined
+          : isFormData
+            ? body
+            : JSON.stringify(body),
     });
   } catch {
     // fetch only throws when the request never reached the server
@@ -28,7 +38,7 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
     // the response had no JSON body
   }
 
-  // fetch does NOT throw on 400, 401, 409, 500, so we check ourselves
+  // fetch does NOT throw on 400, 401, 403, 404, 500, so we check ourselves
   if (!response.ok) {
     const message =
       (data && (data.error || (data.errors && data.errors.join(" ")))) ||

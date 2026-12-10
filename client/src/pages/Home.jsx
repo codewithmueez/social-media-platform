@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import ConfirmModal from "../components/ConfirmModal";
 import PostCard from "../components/PostCard";
 import { useAuth } from "../hooks/useAuth";
 import { apiRequest } from "../utils/api";
 
 function Home() {
   const { user, token, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,9 +16,24 @@ function Home() {
   const [search, setSearch] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
+  // Success message passed from Create/Edit (see navigate(..., { state: { notice } }))
+  const [notice, setNotice] = useState(location.state?.notice || "");
+
+  // Delete dialog
+  const [postToDelete, setPostToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
+  // Clear the router state so the notice doesn't come back after a refresh
+  useEffect(() => {
+    if (location.state?.notice) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location, navigate]);
+
   // Fetch when the page opens, and again whenever reloadKey changes
   useEffect(() => {
-    let ignore = false; // set to true if the page closes before the answer arrives
+    let ignore = false;
 
     async function loadPosts() {
       try {
@@ -25,7 +43,7 @@ function Home() {
         if (ignore) return;
 
         if (err.status === 401) {
-          logout(); // token expired or invalid: ProtectedRoute sends you to /login
+          logout();
           return;
         }
         setError(err.message);
@@ -37,7 +55,7 @@ function Home() {
     loadPosts();
 
     return () => {
-      ignore = true; // cleanup
+      ignore = true;
     };
   }, [token, logout, reloadKey]);
 
@@ -45,6 +63,39 @@ function Home() {
     setLoading(true);
     setError("");
     setReloadKey((previous) => previous + 1);
+  }
+
+  function openDelete(post) {
+    setDeleteError("");
+    setPostToDelete(post);
+  }
+
+  function cancelDelete() {
+    if (deleting) return;
+    setPostToDelete(null);
+    setDeleteError("");
+  }
+
+  async function confirmDelete() {
+    setDeleting(true);
+    setDeleteError("");
+
+    try {
+      await apiRequest(`/api/posts/${postToDelete._id}`, { method: "DELETE", token });
+
+      // Update the feed without refetching: drop the deleted post from state
+      setPosts((previous) => previous.filter((post) => post._id !== postToDelete._id));
+      setNotice("Post deleted.");
+      setPostToDelete(null);
+    } catch (err) {
+      if (err.status === 401) {
+        logout();
+        return;
+      }
+      setDeleteError(err.message);
+    } finally {
+      setDeleting(false);
+    }
   }
 
   // Derived data: computed from posts and search, never stored in its own state
@@ -71,6 +122,18 @@ function Home() {
           Create post
         </Link>
       </div>
+
+      {notice && (
+        <div className="alert alert-success alert-dismissible" role="alert">
+          {notice}
+          <button
+            type="button"
+            className="btn-close"
+            aria-label="Close"
+            onClick={() => setNotice("")}
+          ></button>
+        </div>
+      )}
 
       <input
         type="search"
@@ -119,10 +182,22 @@ function Home() {
         <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
           {visiblePosts.map((post) => (
             <div className="col" key={post._id}>
-              <PostCard post={post} currentUserId={user.id} />
+              <PostCard post={post} currentUserId={user.id} onDelete={openDelete} />
             </div>
           ))}
         </div>
+      )}
+
+      {postToDelete && (
+        <ConfirmModal
+          title="Delete this post?"
+          message={`"${postToDelete.title}" and its comments will be permanently deleted.`}
+          confirmLabel="Delete"
+          busy={deleting}
+          error={deleteError}
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
+        />
       )}
     </section>
   );

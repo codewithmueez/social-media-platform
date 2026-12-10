@@ -1,13 +1,15 @@
+import { Link } from "react-router-dom";
 import { API_URL } from "../utils/api";
 import { formatDate, makeExcerpt } from "../utils/format";
 
-// Props: post (one post object from the API), currentUserId (string)
-function PostCard({ post, currentUserId }) {
+// Props: post, currentUserId (string), onDelete (function, receives the post)
+function PostCard({ post, currentUserId, onDelete }) {
   const { title, content, image, author, likes, commentsCount, createdAt } = post;
 
   const authorName = author?.name || "Unknown author";
   const authorUsername = author?.username || "unknown";
   const likedByMe = likes.includes(currentUserId);
+  const isOwner = Boolean(author?._id) && author._id === currentUserId;
 
   return (
     <article className="card post-card h-100">
@@ -35,13 +37,29 @@ function PostCard({ post, currentUserId }) {
         <h2 className="card-title h5">{title}</h2>
         <p className="card-text">{makeExcerpt(content)}</p>
 
-        <div className="mt-auto d-flex gap-3 small text-body-secondary">
+        <div className="mt-auto d-flex flex-wrap align-items-center gap-3 small text-body-secondary">
           <span className={likedByMe ? "fw-semibold text-primary" : ""}>
             {likes.length} {likes.length === 1 ? "like" : "likes"}
           </span>
           <span>
             {commentsCount} {commentsCount === 1 ? "comment" : "comments"}
           </span>
+
+          {/* Only the author sees these (the server checks too) */}
+          {isOwner && (
+            <div className="ms-auto d-flex gap-2">
+              <Link to={`/posts/${post._id}/edit`} className="btn btn-outline-primary btn-sm">
+                Edit
+              </Link>
+              <button
+                type="button"
+                className="btn btn-outline-danger btn-sm"
+                onClick={() => onDelete(post)}
+              >
+                Delete
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </article>
