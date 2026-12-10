@@ -143,3 +143,17 @@
 .table thead {
   --bs-table-bg: var(--accent);
 }
+
+/* ========== Avatar ========== */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--primary);
+  font-weight: 700;
+}

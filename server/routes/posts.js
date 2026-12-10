@@ -60,6 +60,25 @@ function isOwner(post, user) {
   return post.author.toString() === user._id.toString();
 }
 
+// Adds a commentsCount to each post, using ONE query for all posts
+async function withCommentCounts(posts) {
+  const ids = posts.map((post) => post._id);
+
+  const counts = await Comment.aggregate([
+    { $match: { post: { $in: ids } } },
+    { $group: { _id: "$post", count: { $sum: 1 } } },
+  ]);
+
+  const byPost = new Map(
+    counts.map((item) => [item._id.toString(), item.count]),
+  );
+
+  return posts.map((post) => ({
+    ...post.toObject(),
+    commentsCount: byPost.get(post._id.toString()) || 0,
+  }));
+}
+
 // ----- routes (all protected: server.js mounts them behind protect) -----
 
 // GET /api/posts            (optional: ?search=ali, matches title or author)
@@ -86,7 +105,7 @@ router.get("/", async (req, res, next) => {
       .sort({ createdAt: -1 })
       .populate("author", AUTHOR_FIELDS);
 
-    res.json(posts);
+    res.json(await withCommentCounts(posts));
   } catch (error) {
     next(error);
   }
@@ -103,7 +122,9 @@ router.get("/:id", checkId, async (req, res, next) => {
     if (!post) {
       return res.status(404).json({ error: "Post not found." });
     }
-    res.json(post);
+
+    const [postWithCount] = await withCommentCounts([post]);
+    res.json(postWithCount);
   } catch (error) {
     next(error);
   }
@@ -126,7 +147,9 @@ router.post("/", uploadImage, async (req, res, next) => {
     });
 
     await post.populate("author", AUTHOR_FIELDS);
-    res.status(201).json(post);
+
+    const [created] = await withCommentCounts([post]);
+    res.status(201).json(created);
   } catch (error) {
     removeUploaded(req);
     next(error);
@@ -166,7 +189,9 @@ router.put("/:id", checkId, uploadImage, async (req, res, next) => {
     if (req.file) removeFile(oldImage); // only after the save succeeded
 
     await post.populate("author", AUTHOR_FIELDS);
-    res.json(post);
+
+    const [updated] = await withCommentCounts([post]);
+    res.json(updated);
   } catch (error) {
     removeUploaded(req);
     next(error);
