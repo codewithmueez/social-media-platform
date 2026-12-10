@@ -1,22 +1,23 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import FormField from "../components/FormField";
 import { apiRequest } from "../utils/api";
-import { saveAuth } from "../utils/auth";
 import { validateRegister } from "../utils/validators";
+import { useAuth } from "../hooks/useAuth";
 
 const initialValues = { name: "", username: "", email: "", password: "" };
 
 function Register() {
+  const { login } = useAuth();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // One handler for every field: the input's name says which value to update
   function handleChange(event) {
     const { name, value } = event.target;
     setValues((previous) => ({ ...previous, [name]: value }));
-    setErrors((previous) => ({ ...previous, [name]: "" })); // clear that field's error
+    setErrors((previous) => ({ ...previous, [name]: "" }));
     setServerError("");
   }
 
@@ -25,7 +26,7 @@ function Register() {
 
     const found = validateRegister(values);
     setErrors(found);
-    if (Object.keys(found).length > 0) return; // stop: show errors, send nothing
+    if (Object.keys(found).length > 0) return;
 
     setLoading(true);
     setServerError("");
@@ -35,8 +36,7 @@ function Register() {
         method: "POST",
         body: values,
       });
-      saveAuth(data.token, data.user);
-      window.location.assign("/"); // Day 19 replaces this with the router
+      login(data.token, data.user); // GuestRoute then redirects you to Home
     } catch (error) {
       setServerError(error.message);
     } finally {
@@ -102,7 +102,7 @@ function Register() {
           </form>
 
           <p className="mt-3 mb-0 text-center">
-            Already have an account? <a href="/login">Log in here</a>.
+            Already have an account? <Link to="/login">Log in here</Link>.
           </p>
         </div>
       </div>

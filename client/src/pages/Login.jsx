@@ -1,12 +1,14 @@
 import { useState } from "react";
 import FormField from "../components/FormField";
 import { apiRequest } from "../utils/api";
-import { saveAuth } from "../utils/auth";
+import { Link } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 import { validateLogin } from "../utils/validators";
 
 const initialValues = { email: "", password: "" };
 
 function Login() {
+    const { login } = useAuth();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
@@ -34,8 +36,7 @@ function Login() {
         method: "POST",
         body: values,
       });
-      saveAuth(data.token, data.user);
-      window.location.assign("/"); // Day 19 replaces this with the router
+      login(data.token, data.user); // GuestRoute then redirects you
     } catch (error) {
       setServerError(error.message);
     } finally {
@@ -83,7 +84,7 @@ function Login() {
           </form>
 
           <p className="mt-3 mb-0 text-center">
-            Don&apos;t have an account? <a href="/register">Register here</a>.
+            Don&apos;t have an account? <Link to="/register">Register here</Link>.
           </p>
         </div>
       </div>

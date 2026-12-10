@@ -1,23 +1,37 @@
+import { Route, Routes } from "react-router-dom";
+
 import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
+import GuestRoute from "./components/GuestRoute";
+
 import Home from "./pages/Home";
+import CreatePost from "./pages/CreatePost";
+import Profile from "./pages/Profile";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Profile from "./pages/Profile";
-
-const pages = {
-  "/": Home,
-  "/login": Login,
-  "/register": Register,
-  "/profile": Profile,
-};
+import NotFound from "./pages/NotFound";
 
 function App() {
-  const Page = pages[window.location.pathname] || Home;
-
   return (
-    <Layout>
-      <Page />
-    </Layout>
+    <Routes>
+      <Route element={<Layout />}>
+        {/* Need a login */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/create-post" element={<CreatePost />} />
+          <Route path="/profile" element={<Profile />} />
+        </Route>
+
+        {/* Only for logged-out visitors */}
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+
+        {/* Anything else */}
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 }
 
