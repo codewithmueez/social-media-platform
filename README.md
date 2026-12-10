@@ -63,4 +63,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-React setup and basic components
+React forms and auth pages complete.
