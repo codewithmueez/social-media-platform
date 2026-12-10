@@ -63,4 +63,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-likes, comments, follow API and docs
+React setup and basic components
