@@ -63,4 +63,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-Profile page and follow/unfollow
+Dark mode, testing and polish
