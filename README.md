@@ -63,4 +63,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-Likes, comments, post details
+Profile page and follow/unfollow
