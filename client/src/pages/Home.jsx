@@ -4,6 +4,7 @@ import ConfirmModal from "../components/ConfirmModal";
 import PostCard from "../components/PostCard";
 import { useAuth } from "../hooks/useAuth";
 import { apiRequest } from "../utils/api";
+import { toggleLikeLocally } from "../utils/likes";
 
 function Home() {
   const { user, token, logout } = useAuth();
@@ -16,8 +17,9 @@ function Home() {
   const [search, setSearch] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Success message passed from Create/Edit (see navigate(..., { state: { notice } }))
+  // Messages
   const [notice, setNotice] = useState(location.state?.notice || "");
+  const [actionError, setActionError] = useState("");
 
   // Delete dialog
   const [postToDelete, setPostToDelete] = useState(null);
@@ -63,6 +65,37 @@ function Home() {
     setLoading(true);
     setError("");
     setReloadKey((previous) => previous + 1);
+  }
+
+  // Optimistic like: change the screen first, ask the server, undo on failure
+  async function handleToggleLike(post) {
+    const previousLikes = post.likes;
+    setActionError("");
+
+    setPosts((previous) =>
+      previous.map((item) =>
+        item._id === post._id
+          ? { ...item, likes: toggleLikeLocally(item.likes, user.id) }
+          : item,
+      ),
+    );
+
+    try {
+      await apiRequest(`/api/posts/${post._id}/like`, { method: "POST", token });
+    } catch (err) {
+      if (err.status === 401) {
+        logout();
+        return;
+      }
+
+      // Roll back to what it was before the click
+      setPosts((previous) =>
+        previous.map((item) =>
+          item._id === post._id ? { ...item, likes: previousLikes } : item,
+        ),
+      );
+      setActionError("Could not update your like. Please try again.");
+    }
   }
 
   function openDelete(post) {
@@ -135,6 +168,18 @@ function Home() {
         </div>
       )}
 
+      {actionError && (
+        <div className="alert alert-danger alert-dismissible" role="alert">
+          {actionError}
+          <button
+            type="button"
+            className="btn-close"
+            aria-label="Close"
+            onClick={() => setActionError("")}
+          ></button>
+        </div>
+      )}
+
       <input
         type="search"
         className="form-control mb-4"
@@ -182,7 +227,12 @@ function Home() {
         <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
           {visiblePosts.map((post) => (
             <div className="col" key={post._id}>
-              <PostCard post={post} currentUserId={user.id} onDelete={openDelete} />
+              <PostCard
+                post={post}
+                currentUserId={user.id}
+                onDelete={openDelete}
+                onToggleLike={handleToggleLike}
+              />
             </div>
           ))}
         </div>

@@ -7,6 +7,7 @@ import GuestRoute from "./components/GuestRoute";
 import Home from "./pages/Home";
 import CreatePost from "./pages/CreatePost";
 import EditPost from "./pages/EditPost";
+import PostDetails from "./pages/PostDetails";
 import Profile from "./pages/Profile";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -20,6 +21,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Home />} />
           <Route path="/create-post" element={<CreatePost />} />
+          <Route path="/posts/:id" element={<PostDetails />} />
           <Route path="/posts/:id/edit" element={<EditPost />} />
           <Route path="/profile" element={<Profile />} />
         </Route>

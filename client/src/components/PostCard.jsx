@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
+import LikeButton from "./LikeButton";
 import { API_URL } from "../utils/api";
 import { formatDate, makeExcerpt } from "../utils/format";
 
-// Props: post, currentUserId (string), onDelete (function, receives the post)
-function PostCard({ post, currentUserId, onDelete }) {
+// Props: post, currentUserId (string), onDelete(post), onToggleLike(post)
+function PostCard({ post, currentUserId, onDelete, onToggleLike }) {
   const { title, content, image, author, likes, commentsCount, createdAt } = post;
 
   const authorName = author?.name || "Unknown author";
@@ -14,11 +15,13 @@ function PostCard({ post, currentUserId, onDelete }) {
   return (
     <article className="card post-card h-100">
       {image && (
-        <img
-          src={`${API_URL}${image}`}
-          className="card-img-top"
-          alt={`Cover image for ${title}`}
-        />
+        <Link to={`/posts/${post._id}`}>
+          <img
+            src={`${API_URL}${image}`}
+            className="card-img-top"
+            alt={`Cover image for ${title}`}
+          />
+        </Link>
       )}
 
       <div className="card-body d-flex flex-column">
@@ -34,16 +37,23 @@ function PostCard({ post, currentUserId, onDelete }) {
           </div>
         </div>
 
-        <h2 className="card-title h5">{title}</h2>
+        <h2 className="card-title h5">
+          <Link to={`/posts/${post._id}`} className="text-reset text-decoration-none">
+            {title}
+          </Link>
+        </h2>
         <p className="card-text">{makeExcerpt(content)}</p>
 
-        <div className="mt-auto d-flex flex-wrap align-items-center gap-3 small text-body-secondary">
-          <span className={likedByMe ? "fw-semibold text-primary" : ""}>
-            {likes.length} {likes.length === 1 ? "like" : "likes"}
-          </span>
-          <span>
+        <div className="mt-auto d-flex flex-wrap align-items-center gap-3 small">
+          <LikeButton
+            liked={likedByMe}
+            count={likes.length}
+            onToggle={() => onToggleLike(post)}
+          />
+
+          <Link to={`/posts/${post._id}`} className="text-body-secondary text-decoration-none">
             {commentsCount} {commentsCount === 1 ? "comment" : "comments"}
-          </span>
+          </Link>
 
           {/* Only the author sees these (the server checks too) */}
           {isOwner && (

@@ -157,3 +157,24 @@
   color: var(--primary);
   font-weight: 700;
 }
+/* ========== Post page ========== */
+.post-content {
+  max-width: 70ch;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.post-card .card-title a:hover {
+  text-decoration: underline !important;
+}
+
+.like-btn .heart {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.like-btn:active .heart {
+  transform: scale(1.35);
+}
