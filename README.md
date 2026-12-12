@@ -63,4 +63,4 @@ Built as a MERN stack course project with a daily GitHub push.
 
 ## Status
 
-Create, edit, delete posts
+Likes, comments, post details
