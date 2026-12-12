@@ -1,15 +1,17 @@
-/* ========== CampusBuzz design tokens ========== */
+/* ========== CampusBuzz design tokens (light) ========== */
 :root {
   --primary: #176b57;
   --primary-hover: #125544;
+  --on-primary: #ffffff; /* text colour on top of the primary colour */
   --accent: #ddf5ec;
   --bg: #f7f8f5;
   --surface: #ffffff;
   --text: #202824;
-  --text-muted: #77817b;
+  --text-muted: #5f6b64;
   --border: #e6ebe7;
   --success: #27845f;
   --error: #d9534f;
+  --focus-ring: rgba(23, 107, 87, 0.25);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -22,10 +24,11 @@
   --radius-md: 14px;
   --radius-lg: 18px;
   --shadow: 0 1px 3px rgba(32, 40, 36, 0.08), 0 4px 12px rgba(32, 40, 36, 0.05);
+  --shadow-hover: 0 6px 20px rgba(32, 40, 36, 0.12);
 
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Map tokens onto Bootstrap's variables */
+  /* Map our tokens onto Bootstrap's variables */
   --bs-body-font-family: var(--font);
   --bs-body-bg: var(--bg);
   --bs-body-color: var(--text);
@@ -39,16 +42,27 @@
   --bs-border-radius-lg: var(--radius-md);
 }
 
-/* Dark values: switched on in Day 24 */
-[data-theme="dark"] {
+/* ========== Dark theme: the same tokens with dark values ========== */
+[data-bs-theme="dark"] {
   --primary: #42c7a1;
   --primary-hover: #35b08d;
-  --accent: #1d2522;
+  --on-primary: #0b1512;
+  --accent: #252f2b;
   --bg: #121816;
   --surface: #1d2522;
   --text: #eaf2ee;
   --text-muted: #9aa9a1;
   --border: #303b36;
+  --focus-ring: rgba(66, 199, 161, 0.35);
+
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.5);
+
+  --bs-primary-rgb: 66, 199, 161;
+  --bs-link-color-rgb: 66, 199, 161;
+  --bs-link-hover-color-rgb: 111, 220, 187;
+
+  color-scheme: dark;
 }
 
 /* ========== Navbar ========== */
@@ -71,29 +85,75 @@
   color: var(--primary);
 }
 
+.navbar-toggler {
+  border-color: var(--border);
+}
+
+/* The hamburger icon is dark by default: flip it in dark mode */
+[data-bs-theme="dark"] .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+/* ========== Skip link and focus ========== */
+.skip-link:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2000;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+main:focus {
+  outline: none;
+}
+
 /* ========== Buttons ========== */
 .btn {
   font-weight: 600;
 }
 
 .btn-primary {
+  --bs-btn-color: var(--on-primary);
   --bs-btn-bg: var(--primary);
   --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--on-primary);
   --bs-btn-hover-bg: var(--primary-hover);
   --bs-btn-hover-border-color: var(--primary-hover);
+  --bs-btn-active-color: var(--on-primary);
   --bs-btn-active-bg: var(--primary-hover);
   --bs-btn-active-border-color: var(--primary-hover);
+  --bs-btn-disabled-color: var(--on-primary);
   --bs-btn-disabled-bg: var(--primary);
   --bs-btn-disabled-border-color: var(--primary);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
 }
 
 .btn-outline-primary {
   --bs-btn-color: var(--primary);
   --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--on-primary);
   --bs-btn-hover-bg: var(--primary);
   --bs-btn-hover-border-color: var(--primary);
+  --bs-btn-active-color: var(--on-primary);
   --bs-btn-active-bg: var(--primary);
   --bs-btn-active-border-color: var(--primary);
+  --bs-btn-disabled-color: var(--primary);
+  --bs-btn-disabled-border-color: var(--primary);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
 }
 
 /* ========== Cards ========== */
@@ -109,7 +169,11 @@
 
 .post-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 6px 20px rgba(32, 40, 36, 0.12);
+  box-shadow: var(--shadow-hover);
+}
+
+.post-card .card-title a:hover {
+  text-decoration: underline !important;
 }
 
 .card-img-top {
@@ -117,10 +181,16 @@
   object-fit: cover;
 }
 
+/* ========== Modals ========== */
+.modal-content {
+  --bs-modal-bg: var(--surface);
+  --bs-modal-border-color: var(--border);
+}
+
 /* ========== Forms ========== */
 .form-control:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(23, 107, 87, 0.2);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .form-check-input:checked {
@@ -130,7 +200,7 @@
 
 .form-check-input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(23, 107, 87, 0.2);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 /* ========== Table ========== */
@@ -157,17 +227,20 @@
   color: var(--primary);
   font-weight: 700;
 }
-/* ========== Post page ========== */
+
+.avatar-lg {
+  width: 88px;
+  height: 88px;
+  font-size: 2.2rem;
+}
+
+/* ========== Articles and comments ========== */
 .post-content {
   max-width: 70ch;
   font-size: 1.1rem;
   line-height: 1.8;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.post-card .card-title a:hover {
-  text-decoration: underline !important;
 }
 
 .like-btn .heart {
@@ -178,9 +251,18 @@
 .like-btn:active .heart {
   transform: scale(1.35);
 }
-/* ========== Profile ========== */
-.avatar-lg {
-  width: 88px;
-  height: 88px;
-  font-size: 2.2rem;
+
+/* ========== Respect "reduce motion" settings ========== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .post-card:hover {
+    transform: none;
+  }
 }

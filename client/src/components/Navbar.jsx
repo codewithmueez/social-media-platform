@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
+import ThemeToggle from "./ThemeToggle";
 
 // Props: brand, links ([{ label, to, primary? }]), user (or null), onLogout
 function Navbar({ brand, links, user, onLogout }) {
@@ -31,7 +32,7 @@ function Navbar({ brand, links, user, onLogout }) {
           </button>
 
           <div className={`collapse navbar-collapse${open ? " show" : ""}`} id="mainNav">
-            <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+            <ul className="navbar-nav ms-auto align-items-lg-center gap-2 gap-lg-2">
               {links.map((link) => (
                 <li className="nav-item" key={link.label}>
                   {link.primary ? (
@@ -40,7 +41,7 @@ function Navbar({ brand, links, user, onLogout }) {
                     </Link>
                   ) : (
                     <NavLink
-                      end={link.to === "/"}
+                      end
                       className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
                       to={link.to}
                       onClick={close}
@@ -70,6 +71,10 @@ function Navbar({ brand, links, user, onLogout }) {
                   </li>
                 </>
               )}
+
+              <li className="nav-item">
+                <ThemeToggle />
+              </li>
             </ul>
           </div>
         </div>
