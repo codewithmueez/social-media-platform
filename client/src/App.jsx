@@ -24,6 +24,7 @@ function App() {
           <Route path="/posts/:id" element={<PostDetails />} />
           <Route path="/posts/:id/edit" element={<EditPost />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/profile/:id" element={<Profile />} />
         </Route>
 
         {/* Only for logged-out visitors */}

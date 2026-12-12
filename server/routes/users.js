@@ -13,6 +13,25 @@ function checkId(req, res, next) {
   next();
 }
 
+// Adds a commentsCount to each post, using ONE query for all posts
+async function withCommentCounts(posts) {
+  const ids = posts.map((post) => post._id);
+
+  const counts = await Comment.aggregate([
+    { $match: { post: { $in: ids } } },
+    { $group: { _id: "$post", count: { $sum: 1 } } },
+  ]);
+
+  const byPost = new Map(
+    counts.map((item) => [item._id.toString(), item.count]),
+  );
+
+  return posts.map((post) => ({
+    ...post.toObject(),
+    commentsCount: byPost.get(post._id.toString()) || 0,
+  }));
+}
+
 // Builds the profile for the stats table, as seen by the logged-in viewer
 async function buildProfile(user, viewer) {
   const [postsCount, likesAgg, commentsCount] = await Promise.all([
@@ -120,7 +139,7 @@ router.put("/:id", checkId, async (req, res, next) => {
   }
 });
 
-// GET /api/users/:id/posts
+// GET /api/users/:id/posts   (now includes commentsCount)
 router.get("/:id/posts", checkId, async (req, res, next) => {
   try {
     const exists = await User.exists({ _id: req.params.id });
@@ -132,7 +151,7 @@ router.get("/:id/posts", checkId, async (req, res, next) => {
       .sort({ createdAt: -1 })
       .populate("author", "name username");
 
-    res.json(posts);
+    res.json(await withCommentCounts(posts));
   } catch (error) {
     next(error);
   }

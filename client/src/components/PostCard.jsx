@@ -30,7 +30,15 @@ function PostCard({ post, currentUserId, onDelete, onToggleLike }) {
             {authorName.charAt(0).toUpperCase()}
           </span>
           <div className="lh-sm">
-            <div className="fw-semibold">{authorName}</div>
+            <div className="fw-semibold">
+              {author?._id ? (
+                <Link to={`/profile/${author._id}`} className="text-reset text-decoration-none">
+                  {authorName}
+                </Link>
+              ) : (
+                authorName
+              )}
+            </div>
             <div className="small text-body-secondary">
               @{authorUsername} · {formatDate(createdAt)}
             </div>

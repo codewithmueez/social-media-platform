@@ -178,3 +178,9 @@
 .like-btn:active .heart {
   transform: scale(1.35);
 }
+/* ========== Profile ========== */
+.avatar-lg {
+  width: 88px;
+  height: 88px;
+  font-size: 2.2rem;
+}
