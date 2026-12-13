@@ -1,34 +1,33 @@
-// ========== CampusBuzz server (Day 13: auth) ==========
+// ========== CampusBuzz server ==========
 require("dotenv").config(); // load .env FIRST
 
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
-const protect = require("./middleware/auth");
-const usersRouter = require("./routes/users");
-const path = require("path");
-const commentsRouter = require("./routes/comments");
 
 const connectDB = require("./config/db");
 const logger = require("./middleware/logger");
 const errorHandler = require("./middleware/errorHandler");
+const protect = require("./middleware/auth");
 const authRouter = require("./routes/auth");
+const usersRouter = require("./routes/users");
 const postsRouter = require("./routes/posts");
+const commentsRouter = require("./routes/comments");
 
-const app = express(); // app is created HERE
+const app = express();
 const PORT = process.env.PORT || 5000;
 
+// CLIENT_URL can list several addresses separated by commas
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 // ----- Middleware (order matters: top to bottom) -----
-app.use(cors());
+app.disable("x-powered-by");
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 app.use(logger);
-app.use("/uploads", express.static(path.join(__dirname, "uploads"))); // serves images
-app.use("/api/auth", authRouter);
-app.use("/api/users", protect, usersRouter);
-app.use("/api/posts", protect, postsRouter);
-app.use("/api/auth", authRouter);
-app.use("/api/users", protect, usersRouter);
-app.use("/api/posts", protect, postsRouter);
-app.use("/api/comments", protect, commentsRouter);
 
 // ----- Routes -----
 app.get("/", (req, res) => {
@@ -39,16 +38,11 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok", app: "CampusBuzz", time: new Date().toISOString() });
 });
 
-// Deliberately throws, so you can see the error middleware work
-app.get("/api/error-test", () => {
-  throw new Error("This is a test error");
-});
-
+app.use("/uploads", express.static(path.join(__dirname, "uploads"))); // serves images
 app.use("/api/auth", authRouter);
-app.use("/api/auth", authRouter);
-app.use("/api/users", protect, usersRouter); // protect runs first
-app.use("/api/posts", postsRouter);
-app.use("/api/posts", postsRouter);
+app.use("/api/users", protect, usersRouter);
+app.use("/api/posts", protect, postsRouter);
+app.use("/api/comments", protect, commentsRouter);
 
 // ----- 404 for anything that didn't match above -----
 app.use((req, res) => {

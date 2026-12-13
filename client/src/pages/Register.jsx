@@ -64,7 +64,7 @@ function Register() {
               value={values.name}
               onChange={handleChange}
               error={errors.name}
-              placeholder="Ali Khan"
+              placeholder="Your Name"
               autoComplete="name"
             />
             <FormField
@@ -73,7 +73,7 @@ function Register() {
               value={values.username}
               onChange={handleChange}
               error={errors.username}
-              placeholder="alikhan"
+              placeholder="Your username"
               autoComplete="username"
             />
             <FormField
@@ -83,7 +83,7 @@ function Register() {
               value={values.email}
               onChange={handleChange}
               error={errors.email}
-              placeholder="you@university.edu"
+              placeholder="Your Email"
               autoComplete="email"
             />
             <FormField
