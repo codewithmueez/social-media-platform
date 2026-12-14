@@ -4,6 +4,7 @@ import ConfirmModal from "../components/ConfirmModal";
 import PostCard from "../components/PostCard";
 import { useAuth } from "../hooks/useAuth";
 import { apiRequest } from "../utils/api";
+import { makeExcerpt } from "../utils/format";
 import { toggleLikeLocally } from "../utils/likes";
 
 function Home() {
@@ -138,7 +139,7 @@ function Home() {
 
     return posts.filter(
       (post) =>
-        post.title.toLowerCase().includes(text) ||
+        post.caption.toLowerCase().includes(text) ||
         post.author?.name.toLowerCase().includes(text) ||
         post.author?.username.toLowerCase().includes(text),
     );
@@ -183,8 +184,8 @@ function Home() {
       <input
         type="search"
         className="form-control mb-4"
-        placeholder="Search by title or author"
-        aria-label="Search posts"
+        placeholder="Search posts or people"
+        aria-label="Search posts or people"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
@@ -214,7 +215,7 @@ function Home() {
           <h2 className="h5">No posts yet</h2>
           <p className="text-body-secondary">Be the first to share something with campus.</p>
           <Link to="/create-post" className="btn btn-primary">
-            Write a post
+            Create a post
           </Link>
         </div>
       )}
@@ -241,7 +242,11 @@ function Home() {
       {postToDelete && (
         <ConfirmModal
           title="Delete this post?"
-          message={`"${postToDelete.title}" and its comments will be permanently deleted.`}
+          message={
+            postToDelete.caption
+              ? `"${makeExcerpt(postToDelete.caption, 60)}" and its comments will be permanently deleted.`
+              : "This post and its comments will be permanently deleted."
+          }
           confirmLabel="Delete"
           busy={deleting}
           error={deleteError}

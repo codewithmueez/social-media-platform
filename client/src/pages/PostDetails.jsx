@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import ConfirmModal from "../components/ConfirmModal";
 import LikeButton from "../components/LikeButton";
 import { useAuth } from "../hooks/useAuth";
-import { API_URL, apiRequest } from "../utils/api";
+import { apiRequest, mediaUrl } from "../utils/api";
 import { formatDate } from "../utils/format";
 import { toggleLikeLocally } from "../utils/likes";
 
@@ -174,15 +174,26 @@ function PostDetails() {
         &larr; Back to the feed
       </Link>
 
-      <h1 className="display-6 fw-bold mt-3 mb-3">{post.title}</h1>
+      <h1 className="visually-hidden">Post by {authorName}</h1>
 
-      <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
+      <div className="d-flex flex-wrap align-items-center gap-3 my-4">
         <div className="d-flex align-items-center gap-2">
           <span className="avatar" aria-hidden="true">
             {authorName.charAt(0).toUpperCase()}
           </span>
           <div className="lh-sm">
-            <div className="fw-semibold">{authorName}</div>
+            <div className="fw-semibold">
+              {post.author?._id ? (
+                <Link
+                  to={`/profile/${post.author._id}`}
+                  className="text-reset text-decoration-none"
+                >
+                  {authorName}
+                </Link>
+              ) : (
+                authorName
+              )}
+            </div>
             <div className="small text-body-secondary">
               @{post.author?.username || "unknown"} · {formatDate(post.createdAt)}
             </div>
@@ -215,18 +226,25 @@ function PostDetails() {
         </div>
       )}
 
-      {post.image && (
-        <div className="ratio ratio-16x9 mb-4">
-          <img
-            src={`${API_URL}${post.image}`}
-            alt={`Cover image for ${post.title}`}
-            className="object-fit-cover rounded border"
-          />
-        </div>
+      {post.media && post.mediaType === "video" && (
+        <video
+          className="post-media-full mb-4"
+          src={mediaUrl(post.media)}
+          controls
+          preload="metadata"
+          playsInline
+        />
+      )}
+      {post.media && post.mediaType !== "video" && (
+        <img
+          className="post-media-full mb-4"
+          src={mediaUrl(post.media)}
+          alt={`Photo by ${authorName}`}
+        />
       )}
 
       {/* React escapes this text, so it is safe to show user content */}
-      <div className="post-content mb-5">{post.content}</div>
+      {post.caption && <div className="post-content mb-5">{post.caption}</div>}
 
       <hr />
 

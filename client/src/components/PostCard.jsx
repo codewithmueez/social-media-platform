@@ -1,31 +1,23 @@
 import { Link } from "react-router-dom";
 import LikeButton from "./LikeButton";
-import { API_URL } from "../utils/api";
+import { mediaUrl } from "../utils/api";
 import { formatDate, makeExcerpt } from "../utils/format";
 
 // Props: post, currentUserId (string), onDelete(post), onToggleLike(post)
 function PostCard({ post, currentUserId, onDelete, onToggleLike }) {
-  const { title, content, image, author, likes, commentsCount, createdAt } = post;
+  const { caption, media, mediaType, author, likes, commentsCount, createdAt } = post;
 
   const authorName = author?.name || "Unknown author";
   const authorUsername = author?.username || "unknown";
   const likedByMe = likes.includes(currentUserId);
   const isOwner = Boolean(author?._id) && author._id === currentUserId;
+  const postPath = `/posts/${post._id}`;
 
   return (
     <article className="card post-card h-100">
-      {image && (
-        <Link to={`/posts/${post._id}`}>
-          <img
-            src={`${API_URL}${image}`}
-            className="card-img-top"
-            alt={`Cover image for ${title}`}
-          />
-        </Link>
-      )}
-
-      <div className="card-body d-flex flex-column">
-        <div className="d-flex align-items-center gap-2 mb-3">
+      {/* Author */}
+      <div className="card-body pb-3 flex-grow-0">
+        <div className="d-flex align-items-center gap-2">
           <span className="avatar" aria-hidden="true">
             {authorName.charAt(0).toUpperCase()}
           </span>
@@ -44,13 +36,38 @@ function PostCard({ post, currentUserId, onDelete, onToggleLike }) {
             </div>
           </div>
         </div>
+      </div>
 
-        <h2 className="card-title h5">
-          <Link to={`/posts/${post._id}`} className="text-reset text-decoration-none">
-            {title}
-          </Link>
-        </h2>
-        <p className="card-text">{makeExcerpt(content)}</p>
+      {/* Photo or video */}
+      {media && mediaType === "video" && (
+        <video
+          className="post-media post-video"
+          src={mediaUrl(media)}
+          controls
+          preload="metadata"
+          playsInline
+        />
+      )}
+      {media && mediaType !== "video" && (
+        <Link to={postPath}>
+          <img
+            className="post-media"
+            src={mediaUrl(media)}
+            alt={`Photo by ${authorName}`}
+            loading="lazy"
+          />
+        </Link>
+      )}
+
+      {/* Caption and actions */}
+      <div className="card-body d-flex flex-column pt-3">
+        {caption && (
+          <p className="post-caption mb-3">
+            <Link to={postPath} className="text-reset text-decoration-none">
+              {makeExcerpt(caption, 220)}
+            </Link>
+          </p>
+        )}
 
         <div className="mt-auto d-flex flex-wrap align-items-center gap-3 small">
           <LikeButton
@@ -59,7 +76,7 @@ function PostCard({ post, currentUserId, onDelete, onToggleLike }) {
             onToggle={() => onToggleLike(post)}
           />
 
-          <Link to={`/posts/${post._id}`} className="text-body-secondary text-decoration-none">
+          <Link to={postPath} className="text-body-secondary text-decoration-none">
             {commentsCount} {commentsCount === 1 ? "comment" : "comments"}
           </Link>
 

@@ -32,39 +32,39 @@ const demoUsers = [
 const demoPosts = [
   {
     author: 0,
-    title: "Best Study Spots on Campus",
-    content:
-      "From the quiet library corner to the sunny courtyard, here are the places where I actually get work done, ranked by noise level, power sockets and how good the coffee is nearby.",
+    seed: "library",
+    caption:
+      "Found the best quiet corner in the library. Power sockets, good light and zero noise. Study spot unlocked.",
   },
   {
     author: 1,
-    title: "Surviving Your First Semester",
-    content:
-      "Simple habits that helped me manage deadlines, make friends and still get enough sleep in my first term. None of them need special apps, just a bit of planning on Sunday evenings.",
+    seed: "sunrise",
+    caption:
+      "First week survival tip: plan Sunday evenings. Ten minutes of planning saves a whole week of panic.",
   },
   {
     author: 2,
-    title: "Society Recruitment Week: What to Join",
-    content:
-      "A quick guide to the societies worth your time, and how to choose without overloading your schedule. Start with one that matches your degree and one that has nothing to do with it.",
+    seed: "campus",
+    caption:
+      "Society recruitment week is on. Start with one that matches your degree and one that has nothing to do with it.",
   },
   {
     author: 0,
-    title: "How I Prepare for Exams in One Week",
-    content:
-      "A simple revision plan that breaks every subject into small daily targets instead of last-night panic. The trick is to start with past papers, not with the textbook.",
+    seed: "notes",
+    caption:
+      "Exam week plan: past papers first, textbook second. It works better than it sounds.",
   },
   {
     author: 1,
-    title: "Cheap Eats Near the Main Gate",
-    content:
-      "Five places within walking distance where a student budget still gets you a proper meal. I tested every one of them during finals week, so you do not have to.",
+    seed: "coffee",
+    caption:
+      "Cheap eats near the main gate, tested during finals week so you do not have to.",
   },
   {
     author: 2,
-    title: "Starting a Coding Club on Campus",
-    content:
-      "What we learned from organising our first meetup: finding a room, choosing a topic people actually want, and getting thirty students to show up on a Friday afternoon.",
+    seed: "meetup",
+    caption:
+      "Our first coding club meetup had thirty students on a Friday afternoon. Next week: build a small website together.",
   },
 ];
 
@@ -109,8 +109,9 @@ async function run() {
       );
       posts.push(
         await Post.create({
-          title: item.title,
-          content: item.content,
+          caption: item.caption,
+          media: `https://picsum.photos/seed/${item.seed}/800/600`,
+          mediaType: "image",
           author: users[item.author]._id,
           likes: likers.map((user) => user._id),
         }),

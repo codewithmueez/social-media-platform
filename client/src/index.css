@@ -266,3 +266,53 @@ main:focus {
     transform: none;
   }
 }
+/* ========== Photos and videos ========== */
+.post-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--accent);
+}
+
+.post-video {
+  object-fit: contain;
+  background: #000;
+}
+
+.post-media-full {
+  display: block;
+  width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  background: var(--accent);
+  border-radius: var(--radius-md);
+}
+
+video.post-media-full {
+  background: #000;
+}
+
+.post-caption {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.media-frame {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+}
+
+.media-frame img,
+.media-frame video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+}
+
+.media-frame video {
+  background: #000;
+}

@@ -496,8 +496,7 @@ function ProfileView({ profileId }) {
       {postToDelete && (
         <ConfirmModal
           title="Delete this post?"
-          message={`"${postToDelete.title}" and its comments will be permanently deleted.`}
-          confirmLabel="Delete"
+          message="This post and its comments will be permanently deleted."          confirmLabel="Delete"
           busy={deleting}
           error={deleteError}
           onConfirm={confirmDelete}

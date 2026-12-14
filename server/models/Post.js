@@ -2,21 +2,24 @@ const mongoose = require("mongoose");
 
 const postSchema = new mongoose.Schema(
   {
-    title: {
+    // The text of the post (optional when the post has a photo or video)
+    caption: {
       type: String,
-      required: [true, "Title is required"],
       trim: true,
-      minlength: [3, "Title must be at least 3 characters"],
-      maxlength: [120, "Title must be at most 120 characters"],
+      default: "",
+      maxlength: [2000, "Caption must be at most 2000 characters"],
     },
-    content: {
+    // Path of the uploaded file (e.g. /uploads/ab12.mp4) or a full URL for demo data
+    media: {
       type: String,
-      required: [true, "Content is required"],
-      trim: true,
-      minlength: [10, "Content must be at least 10 characters"],
+      default: "",
     },
-    image: {
+    mediaType: {
       type: String,
+      enum: {
+        values: ["image", "video", ""],
+        message: "Invalid media type",
+      },
       default: "",
     },
     author: {

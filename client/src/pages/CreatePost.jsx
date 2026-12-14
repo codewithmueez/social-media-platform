@@ -15,21 +15,19 @@ function CreatePost() {
       throw error; // PostForm shows the message
     }
 
-    navigate("/", { state: { notice: "Post published!" } });
+    navigate("/", { state: { notice: "Post shared!" } });
   }
 
   return (
     <div className="row justify-content-center">
       <div className="col-lg-8">
         <div className="card card-body p-4">
-          <h1 className="h3 mb-1">Create a Post</h1>
-          <p className="text-body-secondary">Share an article with the CampusBuzz community.</p>
+          <h1 className="h3 mb-1">Create a post</h1>
+          <p className="text-body-secondary">
+            Share a thought, a photo or a video with campus.
+          </p>
 
-          <PostForm
-            submitLabel="Publish"
-            loadingLabel="Publishing..."
-            onSubmit={handleSubmit}
-          />
+          <PostForm submitLabel="Share" loadingLabel="Sharing..." onSubmit={handleSubmit} />
         </div>
       </div>
     </div>

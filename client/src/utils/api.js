@@ -1,5 +1,11 @@
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+// Address of an uploaded file. Demo data uses full links, which are left as they are.
+export function mediaUrl(path) {
+  if (!path) return "";
+  return /^https?:\/\//i.test(path) ? path : `${API_URL}${path}`;
+}
+
 // One place that talks to the backend. Returns parsed JSON, or throws an
 // Error whose message is safe to show to the user.
 export async function apiRequest(path, { method = "GET", body, token } = {}) {

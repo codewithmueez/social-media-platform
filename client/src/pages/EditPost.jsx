@@ -27,7 +27,9 @@ function EditPost() {
           logout();
           return;
         }
-        setError(err.status === 404 ? "This post does not exist." : err.message);
+        setError(
+          err.status === 400 || err.status === 404 ? "This post does not exist." : err.message,
+        );
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -83,12 +85,12 @@ function EditPost() {
       <div className="col-lg-8">
         <div className="card card-body p-4">
           <h1 className="h3 mb-1">Edit post</h1>
-          <p className="text-body-secondary">Update your article.</p>
+          <p className="text-body-secondary">Update your post.</p>
 
           <PostForm
             key={post._id}
-            initialValues={{ title: post.title, content: post.content }}
-            currentImage={post.image}
+            initialCaption={post.caption}
+            currentMedia={post.media ? { path: post.media, type: post.mediaType } : null}
             submitLabel="Save changes"
             loadingLabel="Saving..."
             onSubmit={handleSubmit}

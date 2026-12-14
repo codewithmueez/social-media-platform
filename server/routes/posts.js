@@ -6,11 +6,12 @@ const mongoose = require("mongoose");
 const Post = require("../models/Post");
 const User = require("../models/User");
 const Comment = require("../models/Comment");
-const { uploadImage, UPLOAD_DIR } = require("../middleware/upload");
+const { uploadMedia, mediaKind, UPLOAD_DIR } = require("../middleware/upload");
 
 const router = express.Router();
 
 const AUTHOR_FIELDS = "name username";
+const MAX_CAPTION = 2000;
 
 // ----- helpers -----
 function checkId(req, res, next) {
@@ -20,27 +21,15 @@ function checkId(req, res, next) {
   next();
 }
 
-function validatePost(body) {
-  const { title, content } = body || {};
-  const errors = [];
-
-  if (
-    typeof title !== "string" ||
-    title.trim().length < 3 ||
-    title.trim().length > 120
-  ) {
-    errors.push("Title must be 3 to 120 characters.");
-  }
-  if (typeof content !== "string" || content.trim().length < 10) {
-    errors.push("Content must be at least 10 characters.");
-  }
-  return errors;
+function readCaption(body) {
+  const raw = body && body.caption;
+  return typeof raw === "string" ? raw.trim() : "";
 }
 
-// Delete a stored image file (only inside our uploads folder)
-function removeFile(imagePath) {
-  if (!imagePath || !imagePath.startsWith("/uploads/")) return;
-  const file = path.join(UPLOAD_DIR, path.basename(imagePath));
+// Delete a stored file (only inside our uploads folder; demo URLs are ignored)
+function removeFile(mediaPath) {
+  if (!mediaPath || !mediaPath.startsWith("/uploads/")) return;
+  const file = path.join(UPLOAD_DIR, path.basename(mediaPath));
   fs.unlink(file, (error) => {
     if (error && error.code !== "ENOENT")
       console.error("Could not delete file:", error.message);
@@ -81,7 +70,7 @@ async function withCommentCounts(posts) {
 
 // ----- routes (all protected: server.js mounts them behind protect) -----
 
-// GET /api/posts            (optional: ?search=ali, matches title or author)
+// GET /api/posts            (optional: ?search=ali, matches caption or author)
 router.get("/", async (req, res, next) => {
   try {
     const search = (req.query.search || "").toString().trim();
@@ -95,7 +84,7 @@ router.get("/", async (req, res, next) => {
 
       filter = {
         $or: [
-          { title: regex },
+          { caption: regex },
           { author: { $in: matchingUsers.map((u) => u._id) } },
         ],
       };
@@ -130,19 +119,28 @@ router.get("/:id", checkId, async (req, res, next) => {
   }
 });
 
-// POST /api/posts   (multipart/form-data: title, content, image)
-router.post("/", uploadImage, async (req, res, next) => {
+// POST /api/posts   (multipart/form-data: caption, media)
+router.post("/", uploadMedia, async (req, res, next) => {
   try {
-    const errors = validatePost(req.body);
+    const caption = readCaption(req.body);
+    const errors = [];
+
+    if (caption.length > MAX_CAPTION) {
+      errors.push(`Caption must be at most ${MAX_CAPTION} characters.`);
+    }
+    if (!caption && !req.file) {
+      errors.push("Write something or add a photo or video.");
+    }
+
     if (errors.length > 0) {
       removeUploaded(req);
       return res.status(400).json({ errors });
     }
 
     const post = await Post.create({
-      title: req.body.title.trim(),
-      content: req.body.content.trim(),
-      image: req.file ? `/uploads/${req.file.filename}` : "",
+      caption,
+      media: req.file ? `/uploads/${req.file.filename}` : "",
+      mediaType: req.file ? mediaKind(req.file.mimetype) : "",
       author: req.user._id,
     });
 
@@ -156,8 +154,9 @@ router.post("/", uploadImage, async (req, res, next) => {
   }
 });
 
-// PUT /api/posts/:id   (owner only; a new image replaces the old one)
-router.put("/:id", checkId, uploadImage, async (req, res, next) => {
+// PUT /api/posts/:id   (owner only)
+// Fields: caption, media (a new file replaces the old one), removeMedia ("true")
+router.put("/:id", checkId, uploadMedia, async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id);
 
@@ -172,21 +171,44 @@ router.put("/:id", checkId, uploadImage, async (req, res, next) => {
         .json({ error: "You can only edit your own posts." });
     }
 
-    const errors = validatePost(req.body);
+    const caption = readCaption(req.body);
+    const removeMedia = req.body && req.body.removeMedia === "true";
+    const errors = [];
+
+    if (caption.length > MAX_CAPTION) {
+      errors.push(`Caption must be at most ${MAX_CAPTION} characters.`);
+    }
+
+    // Will the post still have media after this edit?
+    const willHaveMedia = req.file
+      ? true
+      : removeMedia
+        ? false
+        : Boolean(post.media);
+    if (!caption && !willHaveMedia) {
+      errors.push("Write something or add a photo or video.");
+    }
+
     if (errors.length > 0) {
       removeUploaded(req);
       return res.status(400).json({ errors });
     }
 
-    const oldImage = post.image;
-    post.title = req.body.title.trim();
-    post.content = req.body.content.trim();
+    const oldMedia = post.media;
+    post.caption = caption;
+
     if (req.file) {
-      post.image = `/uploads/${req.file.filename}`;
+      post.media = `/uploads/${req.file.filename}`;
+      post.mediaType = mediaKind(req.file.mimetype);
+    } else if (removeMedia) {
+      post.media = "";
+      post.mediaType = "";
     }
 
     await post.save();
-    if (req.file) removeFile(oldImage); // only after the save succeeded
+
+    // Delete the old file only AFTER the save succeeded
+    if (req.file || removeMedia) removeFile(oldMedia);
 
     await post.populate("author", AUTHOR_FIELDS);
 
@@ -198,7 +220,7 @@ router.put("/:id", checkId, uploadImage, async (req, res, next) => {
   }
 });
 
-// DELETE /api/posts/:id   (owner only; also removes its comments and image)
+// DELETE /api/posts/:id   (owner only; also removes its comments and media)
 router.delete("/:id", checkId, async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id);
@@ -214,7 +236,7 @@ router.delete("/:id", checkId, async (req, res, next) => {
 
     await Comment.deleteMany({ post: post._id });
     await post.deleteOne();
-    removeFile(post.image);
+    removeFile(post.media);
 
     res.json({ message: "Post deleted." });
   } catch (error) {
