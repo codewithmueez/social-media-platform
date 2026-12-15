@@ -214,4 +214,4 @@ Following-only feed, notifications for likes, comments and follows, pagination o
 
 ## Author
 
-Muhmmad Mueez Sami | Full Stack | 3rd Semester
+Muhmmad Mueez Sami & Raheel Arshad| Full Stack | 3rd Semester
