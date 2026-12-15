@@ -316,3 +316,9 @@ video.post-media-full {
 .media-frame video {
   background: #000;
 }
+/* Link-style buttons (the follower and following numbers) use the brand colour */
+.btn-link {
+  --bs-btn-color: var(--primary);
+  --bs-btn-hover-color: var(--primary-hover);
+  --bs-btn-active-color: var(--primary-hover);
+}

@@ -13,18 +13,18 @@ const DEMO_PASSWORD = "Demo12345";
 
 const demoUsers = [
   {
-    name: "Ali Khan",
-    username: "alikhan",
+    name: "Mueez Sami",
+    username: "mueezsami",
     bio: "CS student. I write about study tips and campus life.",
   },
   {
-    name: "Sara Ahmed",
-    username: "saraahmed",
+    name: "Raheel",
+    username: "raheel",
     bio: "Second year. Coffee, deadlines and society events.",
   },
   {
-    name: "Usman Raza",
-    username: "usmanraza",
+    name: "Unknown User",
+    username: "unknown",
     bio: "Engineering student and part-time photographer.",
   },
 ];
